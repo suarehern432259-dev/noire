@@ -43,6 +43,8 @@ const steps = [
 
 export default function Process() {
   const sectionRef = useRef<HTMLElement>(null);
+  const indicatorRef = useRef<HTMLDivElement>(null);
+  const panelsRef = useRef<HTMLDivElement>(null);
   const [activeStep, setActiveStep] = useState(0);
 
   useEffect(() => {
@@ -59,6 +61,30 @@ export default function Process() {
             duration: 1.2,
             ease: 'expo.out',
             scrollTrigger: { trigger: heading, start: 'top 85%', once: true },
+          }
+        );
+      }
+
+      // Indicator travels with scroll through the panels area
+      const indicator = indicatorRef.current;
+      const panelsContainer = panelsRef.current;
+      if (indicator && panelsContainer) {
+        // Move indicator from top to bottom of panels column, synced to scroll
+        const indicatorH = indicator.offsetHeight;
+        const travel = panelsContainer.offsetHeight - indicatorH;
+
+        gsap.fromTo(
+          indicator,
+          { y: 0 },
+          {
+            y: Math.max(0, travel),
+            ease: 'none',
+            scrollTrigger: {
+              trigger: panelsContainer,
+              start: 'top 30%',
+              end: 'bottom 70%',
+              scrub: 0.3,
+            },
           }
         );
       }
@@ -112,11 +138,11 @@ export default function Process() {
         </h2>
       </div>
 
-      {/* Sticky + scroll layout */}
+      {/* Scroll-synced layout */}
       <div className="mx-auto mt-20 max-w-6xl md:grid md:grid-cols-[280px_1fr] md:gap-20">
-        {/* Left — sticky indicator (desktop only) */}
-        <div className="hidden md:block">
-          <div className="sticky top-[30vh]">
+        {/* Left — scroll-driven indicator (desktop only) */}
+        <div className="relative hidden md:block">
+          <div ref={indicatorRef}>
             {/* Active step number — large */}
             <p className="font-display text-[5rem] font-light leading-none text-gold/30 transition-all duration-700">
               {steps[activeStep].number}
@@ -153,7 +179,7 @@ export default function Process() {
         </div>
 
         {/* Right — scrolling panels */}
-        <div className="space-y-0">
+        <div ref={panelsRef} className="space-y-0">
           {steps.map((step, i) => (
             <div
               key={step.number}
