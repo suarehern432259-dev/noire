@@ -11,31 +11,35 @@ export default function Maison() {
 
   useEffect(() => {
     const ctx = gsap.context(() => {
-      // Heading reveal
-      const heading = sectionRef.current?.querySelector('.maison-heading');
-      if (heading) {
-        gsap.fromTo(
-          heading,
-          { y: 40, opacity: 0 },
-          {
-            y: 0,
-            opacity: 1,
-            duration: 1.2,
-            ease: 'expo.out',
-            scrollTrigger: {
-              trigger: heading,
-              start: 'top 85%',
-              once: true,
-            },
-          }
-        );
-      }
-
-      // Philosophy lines stagger
+      // Heading lines reveal one by one
       const lines = sectionRef.current?.querySelectorAll('.maison-line');
       if (lines?.length) {
+        lines.forEach((line, i) => {
+          gsap.fromTo(
+            line,
+            { x: -30, opacity: 0, skewX: -2 },
+            {
+              x: 0,
+              opacity: 1,
+              skewX: 0,
+              duration: 1.2,
+              ease: 'expo.out',
+              delay: i * 0.15,
+              scrollTrigger: {
+                trigger: line,
+                start: 'top 85%',
+                once: true,
+              },
+            }
+          );
+        });
+      }
+
+      // Paragraph blocks
+      const paras = sectionRef.current?.querySelectorAll('.maison-para');
+      if (paras?.length) {
         gsap.fromTo(
-          lines,
+          paras,
           { y: 30, opacity: 0 },
           {
             y: 0,
@@ -44,7 +48,7 @@ export default function Maison() {
             ease: 'power3.out',
             stagger: 0.12,
             scrollTrigger: {
-              trigger: lines[0],
+              trigger: paras[0],
               start: 'top 82%',
               once: true,
             },
@@ -52,16 +56,16 @@ export default function Maison() {
         );
       }
 
-      // Right column decorative
+      // Right decorative column
       const aside = sectionRef.current?.querySelector('.maison-aside');
       if (aside) {
         gsap.fromTo(
           aside,
-          { x: 30, opacity: 0 },
+          { y: 60, opacity: 0 },
           {
-            x: 0,
+            y: 0,
             opacity: 1,
-            duration: 1.0,
+            duration: 1.2,
             ease: 'power3.out',
             scrollTrigger: {
               trigger: aside,
@@ -71,92 +75,111 @@ export default function Maison() {
           }
         );
       }
+
+      // Decorative vertical text parallax
+      gsap.to('.maison-vertical', {
+        yPercent: -25,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: 'top bottom',
+          end: 'bottom top',
+          scrub: 0.5,
+        },
+      });
     }, sectionRef);
 
     return () => ctx.revert();
   }, []);
 
   return (
-    <section
-      ref={sectionRef}
-      className="relative px-6 py-32 md:py-44"
-    >
+    <section ref={sectionRef} className="relative overflow-x-clip px-6 py-32 md:px-12 md:py-44">
+      {/* Decorative vertical text — edge accent */}
+      <div className="maison-vertical pointer-events-none absolute right-4 top-[20%] hidden md:block">
+        <p className="font-mono text-[9px] tracking-[0.5em] text-text/[0.04] uppercase [writing-mode:vertical-lr]">
+          Niche Perfumery House · Paris · Since 2019
+        </p>
+      </div>
+
       <div className="mx-auto max-w-6xl">
-        {/* Section label */}
-        <div className="mb-16 flex items-center gap-4">
-          <span className="font-mono text-[10px] tracking-[0.35em] text-gold uppercase">
+        {/* Section label — asymmetric */}
+        <div className="mb-20 flex items-end gap-6">
+          <span className="font-mono text-[10px] tracking-[0.35em] text-gold/50 uppercase">
             01
           </span>
-          <div className="gold-line flex-1" />
-          <span className="font-mono text-[10px] tracking-[0.35em] text-muted uppercase">
+          <div className="h-px flex-1 bg-gold/15" />
+          <span className="font-display text-[clamp(2rem,4vw,3rem)] font-light italic text-gold/30">
             La Maison
           </span>
         </div>
 
-        <div className="grid gap-16 md:grid-cols-[1.2fr_0.8fr] md:gap-24">
-          {/* Left — manifesto */}
-          <div>
-            <h2 className="maison-heading font-display text-[clamp(2.2rem,5vw,4rem)] font-light leading-[1.1] tracking-[0.02em]">
+        {/* Manifesto heading — large, offset */}
+        <div className="md:ml-[8%]">
+          <h2 className="font-display font-light leading-[1.1] tracking-[0.02em]">
+            <span className="maison-line block text-[clamp(2rem,4.5vw,3.5rem)]">
               We do not create
-              <br />
-              <span className="italic text-gold">fragrances.</span>
-              <br />
+            </span>
+            <span className="maison-line block text-[clamp(2.5rem,5.5vw,4.5rem)] italic text-gold">
+              fragrances.
+            </span>
+            <span className="maison-line mt-2 block text-[clamp(2rem,4.5vw,3.5rem)]">
               We distill
-              <br />
-              <span className="italic text-gold">absence.</span>
-            </h2>
+            </span>
+            <span className="maison-line block text-[clamp(2.5rem,5.5vw,4.5rem)] italic text-gold">
+              absence.
+            </span>
+          </h2>
+        </div>
 
-            <div className="mt-14 space-y-6">
-              <p className="maison-line max-w-lg font-body text-[15px] font-light leading-[1.8] text-text/80">
-                NOIRE was founded on a single conviction: the most powerful
-                scents are the ones you almost cannot name. They exist at the
-                threshold of recognition — familiar enough to move you, strange
-                enough to stay.
-              </p>
-              <p className="maison-line max-w-lg font-body text-[15px] font-light leading-[1.8] text-text/80">
-                Every composition begins in darkness. Not metaphorically — our
-                atelier has no windows. We believe the nose sees what the eyes
-                cannot. Each essence is built blind, ingredient by ingredient,
-                until something irreversible takes shape.
-              </p>
-              <p className="maison-line max-w-lg font-body text-[15px] font-light leading-[1.8] text-text/80">
-                Five extraits. No seasons. No trends. Only what endures.
-              </p>
-            </div>
+        {/* Body — asymmetric 3-column */}
+        <div className="mt-20 grid gap-16 md:grid-cols-[1fr_1px_0.6fr] md:gap-0">
+          {/* Left — manifesto text */}
+          <div className="md:pr-16">
+            <p className="maison-para max-w-lg font-body text-[14px] font-light leading-[1.9] text-text/60">
+              NOIRE was founded on a single conviction: the most powerful
+              scents are the ones you almost cannot name. They exist at the
+              threshold of recognition — familiar enough to move you, strange
+              enough to stay.
+            </p>
+            <p className="maison-para mt-6 max-w-lg font-body text-[14px] font-light leading-[1.9] text-text/60">
+              Every composition begins in darkness. Not metaphorically — our
+              atelier has no windows. We believe the nose sees what the eyes
+              cannot. Each essence is built blind, ingredient by ingredient,
+              until something irreversible takes shape.
+            </p>
+            <p className="maison-para mt-6 max-w-lg font-body text-[14px] font-light leading-[1.9] text-text/60">
+              Five extraits. No seasons. No trends. Only what endures.
+            </p>
           </div>
 
-          {/* Right — decorative aside */}
-          <div className="maison-aside flex flex-col justify-end">
-            <div className="space-y-8 border-l border-gold/20 pl-8">
-              <div>
-                <p className="font-mono text-[10px] tracking-[0.3em] text-muted uppercase">
-                  Founded
-                </p>
-                <p className="mt-1 font-display text-[2rem] font-light text-gold">
-                  2019
-                </p>
-              </div>
-              <div>
-                <p className="font-mono text-[10px] tracking-[0.3em] text-muted uppercase">
-                  Atelier
-                </p>
-                <p className="mt-1 font-display text-[1.1rem] font-light italic">
-                  Le Marais, Paris III
-                </p>
-              </div>
-              <div>
-                <p className="font-mono text-[10px] tracking-[0.3em] text-muted uppercase">
-                  Compositions
-                </p>
-                <p className="mt-1 font-display text-[2rem] font-light text-gold">
-                  V
-                </p>
-              </div>
-              <div>
-                <p className="font-mono text-[10px] tracking-[0.3em] text-muted uppercase">
-                  Philosophy
-                </p>
-                <p className="mt-1 font-body text-[13px] font-light leading-relaxed text-text/60">
+          {/* Divider */}
+          <div className="hidden bg-gold/10 md:block" />
+
+          {/* Right — facts, stacked vertically with gold accents */}
+          <div className="maison-aside md:pl-12">
+            <div className="space-y-10">
+              {[
+                { label: 'Founded', value: '2019', italic: false },
+                { label: 'Atelier', value: 'Le Marais, Paris III', italic: true },
+                { label: 'Compositions', value: 'V', italic: false },
+              ].map((item) => (
+                <div key={item.label}>
+                  <p className="font-mono text-[9px] tracking-[0.35em] text-gold/40 uppercase">
+                    {item.label}
+                  </p>
+                  <p
+                    className={`mt-2 font-display text-[${item.italic ? '1.1rem' : '2rem'}] font-light ${
+                      item.italic ? 'italic text-text/70' : 'text-gold/60'
+                    }`}
+                  >
+                    {item.value}
+                  </p>
+                </div>
+              ))}
+
+              {/* Closing statement */}
+              <div className="border-t border-gold/10 pt-8">
+                <p className="font-body text-[12px] font-light leading-relaxed text-text/35">
                   No celebrity endorsements.
                   <br />
                   No seasonal collections.

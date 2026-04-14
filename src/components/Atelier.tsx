@@ -11,9 +11,47 @@ export default function Atelier() {
 
   useEffect(() => {
     const ctx = gsap.context(() => {
-      const elements = sectionRef.current?.querySelectorAll('[data-fade]');
-      if (elements?.length) {
-        elements.forEach((el) => {
+      // Quote reveal — word by word
+      const words = sectionRef.current?.querySelectorAll('.quote-word');
+      if (words?.length) {
+        gsap.fromTo(
+          words,
+          { opacity: 0.08 },
+          {
+            opacity: 1,
+            duration: 0.6,
+            ease: 'power2.out',
+            stagger: 0.08,
+            scrollTrigger: {
+              trigger: '.atelier-quote',
+              start: 'top 75%',
+              once: true,
+            },
+          }
+        );
+      }
+
+      // Attribution
+      gsap.fromTo(
+        '.atelier-attr',
+        { x: -20, opacity: 0 },
+        {
+          x: 0,
+          opacity: 1,
+          duration: 0.8,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: '.atelier-attr',
+            start: 'top 85%',
+            once: true,
+          },
+        }
+      );
+
+      // Bottom content stagger
+      const items = sectionRef.current?.querySelectorAll('[data-fade]');
+      if (items?.length) {
+        items.forEach((el) => {
           gsap.fromTo(
             el,
             { y: 35, opacity: 0 },
@@ -31,116 +69,127 @@ export default function Atelier() {
           );
         });
       }
+
+      // SVG drop shape parallax
+      gsap.to('.atelier-drop', {
+        yPercent: -30,
+        rotation: 8,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: 'top bottom',
+          end: 'bottom top',
+          scrub: 0.5,
+        },
+      });
     }, sectionRef);
 
     return () => ctx.revert();
   }, []);
 
+  const quoteText =
+    'A perfume is a wound that refuses to heal. That is its beauty.';
+  const quoteWords = quoteText.split(' ');
+
   return (
     <section
       ref={sectionRef}
-      className="relative overflow-x-clip px-6 py-32 md:py-44"
+      className="relative overflow-x-clip"
     >
-      {/* Full-width gold bg accent */}
+      {/* Dark background */}
       <div className="absolute inset-0 bg-dark" />
 
-      <div className="relative mx-auto max-w-6xl">
-        {/* Section label */}
-        <div className="mb-16 flex items-center gap-4" data-fade>
-          <span className="font-mono text-[10px] tracking-[0.35em] text-gold uppercase">
-            04
-          </span>
-          <div className="gold-line flex-1" />
-          <span className="font-mono text-[10px] tracking-[0.35em] text-muted uppercase">
-            L&apos;Atelier
-          </span>
+      {/* Decorative SVG — large essence drop, offset */}
+      <div className="atelier-drop pointer-events-none absolute -right-20 top-20 md:right-[5%] md:top-10">
+        <svg
+          width="300"
+          height="450"
+          viewBox="0 0 300 450"
+          fill="none"
+          className="text-gold/[0.04] md:h-[500px] md:w-auto"
+        >
+          <path
+            d="M150 0 C150 0 300 200 300 300 C300 383 233 450 150 450 C67 450 0 383 0 300 C0 200 150 0 150 0Z"
+            fill="currentColor"
+          />
+        </svg>
+      </div>
+
+      <div className="relative mx-auto max-w-6xl px-6 md:px-12">
+        {/* Quote section — full height */}
+        <div className="flex min-h-screen flex-col justify-center py-32 md:py-44">
+          {/* Section label */}
+          <p className="font-mono text-[10px] tracking-[0.35em] text-gold/40 uppercase">
+            04 · L&apos;Atelier
+          </p>
+
+          {/* Giant quote */}
+          <blockquote className="atelier-quote mt-12 max-w-4xl">
+            <p className="font-display text-[clamp(2rem,5vw,4.5rem)] font-light leading-[1.2] tracking-[0.01em]">
+              {quoteWords.map((word, i) => (
+                <span key={i}>
+                  <span
+                    className={`quote-word inline-block ${
+                      word === 'wound' || word === 'beauty.'
+                        ? 'italic text-gold'
+                        : ''
+                    }`}
+                  >
+                    {word}
+                  </span>{' '}
+                </span>
+              ))}
+            </p>
+          </blockquote>
+
+          {/* Attribution — offset to the right */}
+          <div className="atelier-attr mt-10 flex items-center gap-4 md:ml-16">
+            <div className="h-px w-12 bg-gold/30" />
+            <p className="font-mono text-[10px] tracking-[0.3em] text-muted uppercase">
+              The Founder
+            </p>
+          </div>
         </div>
 
-        <div className="grid gap-16 md:grid-cols-2 md:gap-24">
-          {/* Left — quote/text */}
-          <div>
-            <blockquote
-              data-fade
-              className="font-display text-[clamp(1.8rem,3.5vw,2.8rem)] font-light italic leading-[1.3] text-text/90"
-            >
-              &ldquo;A perfume is a wound
-              <br />
-              that refuses to heal.
-              <br />
-              <span className="text-gold">That is its beauty.&rdquo;</span>
-            </blockquote>
-            <p
-              data-fade
-              className="mt-6 font-mono text-[10px] tracking-[0.3em] text-muted uppercase"
-            >
-              — The Founder
-            </p>
-
-            <p
-              data-fade
-              className="mt-12 max-w-md font-body text-[14px] font-light leading-[1.8] text-text/60"
-            >
+        {/* Lower section — stats + text */}
+        <div className="grid gap-16 border-t border-text/5 py-24 md:grid-cols-[1fr_1px_1fr] md:gap-0 md:py-32">
+          {/* Left — description */}
+          <div data-fade className="md:pr-16">
+            <p className="font-body text-[14px] font-light leading-[1.9] text-text/55">
               Our atelier sits in a converted darkroom in Le Marais — three
               rooms, no signage, no retail. The space is deliberately spare:
-              limestone floors, blackened oak tables, and a single window that
-              we keep shuttered while composing.
+              limestone floors, blackened oak tables, and a single window
+              that we keep shuttered while composing.
             </p>
-            <p
-              data-fade
-              className="mt-5 max-w-md font-body text-[14px] font-light leading-[1.8] text-text/60"
-            >
+            <p className="mt-6 font-body text-[14px] font-light leading-[1.9] text-text/55">
               Visitors are received by appointment only, on the first
               Wednesday of each month.
             </p>
           </div>
 
-          {/* Right — stats/details */}
-          <div className="flex flex-col justify-between">
-            {/* Abstract SVG — essence drop */}
-            <div data-fade className="mb-12 flex justify-center md:justify-end">
-              <svg
-                width="120"
-                height="180"
-                viewBox="0 0 120 180"
-                fill="none"
-                className="text-gold opacity-20"
-              >
-                <path
-                  d="M60 0 C60 0 120 80 120 120 C120 153.14 93.14 180 60 180 C26.86 180 0 153.14 0 120 C0 80 60 0 60 0Z"
-                  stroke="currentColor"
-                  strokeWidth="0.5"
-                />
-                <path
-                  d="M60 30 C60 30 100 90 100 120 C100 142.09 82.09 160 60 160 C37.91 160 20 142.09 20 120 C20 90 60 30 60 30Z"
-                  stroke="currentColor"
-                  strokeWidth="0.5"
-                  opacity="0.5"
-                />
-                <circle cx="60" cy="120" r="8" stroke="currentColor" strokeWidth="0.5" opacity="0.3" />
-              </svg>
-            </div>
+          {/* Divider */}
+          <div className="hidden bg-text/5 md:block" />
 
-            {/* Details grid */}
-            <div className="grid grid-cols-2 gap-8">
-              {[
-                { label: 'Team', value: '3', unit: 'artisans' },
-                { label: 'Ingredients', value: '87', unit: 'naturals' },
-                { label: 'Maceration', value: '90', unit: 'days min.' },
-                { label: 'Production', value: '200', unit: 'bottles / year' },
-              ].map((stat) => (
-                <div key={stat.label} data-fade className="border-l border-gold/15 pl-5">
-                  <p className="font-mono text-[9px] tracking-[0.3em] text-muted uppercase">
-                    {stat.label}
-                  </p>
-                  <p className="mt-2 font-display text-[2rem] font-light text-gold">
-                    {stat.value}
-                  </p>
-                  <p className="mt-0.5 font-body text-[11px] font-light text-text/40">
-                    {stat.unit}
-                  </p>
-                </div>
-              ))}
-            </div>
+          {/* Right — stats */}
+          <div data-fade className="grid grid-cols-2 gap-y-10 md:pl-16">
+            {[
+              { label: 'Team', value: '3', unit: 'artisans' },
+              { label: 'Ingredients', value: '87', unit: 'naturals' },
+              { label: 'Maceration', value: '90', unit: 'days min.' },
+              { label: 'Production', value: '200', unit: 'bottles / year' },
+            ].map((stat) => (
+              <div key={stat.label}>
+                <p className="font-display text-[2.5rem] font-light leading-none text-gold/40">
+                  {stat.value}
+                </p>
+                <p className="mt-2 font-mono text-[8px] tracking-[0.3em] text-muted uppercase">
+                  {stat.label}
+                </p>
+                <p className="mt-0.5 font-body text-[11px] font-light text-text/30">
+                  {stat.unit}
+                </p>
+              </div>
+            ))}
           </div>
         </div>
       </div>
