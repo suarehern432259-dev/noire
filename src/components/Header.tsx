@@ -63,21 +63,21 @@ export default function Header() {
         }`}
       >
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
-          {/* Logo */}
-          <a
-            href="#"
-            onClick={(e) => {
-              e.preventDefault();
+          {/* Logo — scroll to top */}
+          <button
+            type="button"
+            onClick={() => {
               const lenis = (window as unknown as Record<string, unknown>).__lenis as {
                 scrollTo: (target: number) => void;
               } | undefined;
               if (lenis) lenis.scrollTo(0);
               else window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
-            className="font-display text-[1.1rem] font-light tracking-[0.15em] transition-colors duration-300 hover:text-gold"
+            aria-label="Back to top"
+            className="font-display text-[1.1rem] font-light tracking-[0.15em] transition-colors duration-300 hover:text-gold cursor-pointer"
           >
             NOIRE
-          </a>
+          </button>
 
           {/* Desktop nav */}
           <nav className="hidden items-center gap-8 md:flex">
